@@ -1,4 +1,5 @@
 import Header from "./components/Header";
+import EmailDock from "./components/EmailDock";
 
 export default function App() {
   return (
@@ -25,6 +26,8 @@ export default function App() {
           </div>
         </section>
       </main>
+
+      <EmailDock />
     </>
   );
 }
