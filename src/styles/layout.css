@@ -1,0 +1,279 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: rgba(8, 11, 16, 0.9);
+  backdrop-filter: blur(16px);
+}
+
+.navbar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--header-height);
+}
+
+.navbar::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--page-padding);
+  right: var(--page-padding);
+  height: 1px;
+  background-color: var(--color-border);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+}
+
+.logo img {
+  width: 88px;
+  height: auto;
+  transition: transform 0.3s ease;
+}
+
+.logo:hover img {
+  transform: scale(1.06);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3vw, 48px);
+}
+
+.nav-links a {
+  position: relative;
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text);
+  transition: color 0.25s ease;
+}
+
+.nav-links a:hover,
+.nav-links a[aria-current="location"] {
+  color: var(--color-accent);
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  transform: translateX(-50%) scale(0);
+  transition: transform 0.25s ease;
+}
+
+.nav-links a[aria-current="location"]::after {
+  transform: translateX(-50%) scale(1);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 16px;
+}
+
+.resume-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border: 1px solid var(--color-text);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.25s ease,
+              color 0.25s ease,
+              border-color 0.25s ease;
+}
+
+.resume-link:hover {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.resume-link svg {
+  transition: transform 0.25s ease;
+}
+
+.resume-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  font-size: 24px;
+  color: var(--color-text);
+}
+
+.email-dock {
+  position: fixed;
+  right: var(--page-padding);
+  bottom: 24px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  background-color: rgba(8, 11, 16, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--color-muted);
+  border-radius: 10px;
+  transition: border-color 0.25s ease;
+}
+
+.email-dock:hover {
+  border-color: var(--color-accent);
+}
+
+.email-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-text);
+  transition: color 0.25s ease;
+}
+
+.email-link:hover {
+  color: var(--color-accent);
+}
+
+.email-link svg {
+  font-size: 18px;
+  color: var(--color-accent);
+}
+
+.copy-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 44px;
+  font-size: 17px;
+  color: var(--color-text);
+  transition: color 0.25s ease;
+}
+
+.copy-button:hover {
+  color: var(--color-accent);
+}
+
+.copy-status {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  padding: 6px 12px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.copy-status:empty {
+  padding: 0;
+  border: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  padding: 10px 16px;
+  background-color: var(--color-accent);
+  color: var(--color-bg);
+  border-radius: 6px;
+  transform: translateY(-150%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .logo img {
+    width: 70px;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 20px var(--page-padding);
+    background-color: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .nav-links.is-open {
+    display: flex;
+  }
+
+  .nav-links a {
+    width: 100%;
+    padding: 12px 0;
+    font-size: 16px;
+  }
+
+  .nav-links a::after {
+    display: none;
+  }
+
+  .resume-link {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+
+  .email-dock {
+    right: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .email-link {
+    padding: 13px;
+  }
+
+  .email-address {
+    display: none;
+  }
+
+  .copy-button {
+    width: 44px;
+  }
+}
