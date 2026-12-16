@@ -111,6 +111,25 @@
 }
 
 @media (min-width: 960px) {
+  .contact-content {
+    position: relative;
+    isolation: isolate;
+    padding-bottom: clamp(84px, 7.5vw, 108px);
+  }
+
+  .contact-content > div {
+    z-index: 1;
+  }
+
+  .pixel-flight canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .pixel-flight[aria-pressed="true"] canvas {
+    pointer-events: auto;
+  }
+
   .contact-socials a + a {
     padding-left: 0.6em;
     border-left: 1px solid var(--color-border);

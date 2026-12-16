@@ -3,30 +3,23 @@ import { useInView, useReducedMotion } from "motion/react";
 import { motionSettings } from "../config/motion";
 import "../styles/contact.css";
 
-const { flightDuration, returnDuration, trailDuration } =
-  motionSettings.contact;
-
+const { flightDuration, returnDuration, trailDuration } = motionSettings.contact;
 const width = 720;
 const height = 600;
 
 function createPlane() {
   const plane = document.createElement("canvas");
-
   plane.width = width * 2;
   plane.height = height * 2;
 
   const ctx = plane.getContext("2d")!;
-
   ctx.scale(2, 2);
   ctx.font = "bold 11px monospace";
-
   const rows = Array.from({ length: 59 }, () =>
-    Array.from(
-      { length: 110 },
-      () => Math.floor(Math.random() * 10)
-    ).join("")
+    Array.from({ length: 110 }, () => Math.floor(Math.random() * 10)).join("")
   );
 
+  // Clip the digits to each folded face of the plane.
   function fold(
     path: string,
     axis: [number, number, number, number],
@@ -34,153 +27,152 @@ function createPlane() {
     end: string
   ) {
     const shade = ctx.createLinearGradient(...axis);
-
     shade.addColorStop(0, start);
     shade.addColorStop(1, end);
-
     ctx.save();
     ctx.clip(new Path2D(path));
     ctx.fillStyle = shade;
-
-    rows.forEach((text, i) => {
-      ctx.fillText(text, 0, i * 9);
-    });
-
+    rows.forEach((text, i) => ctx.fillText(text, 0, i * 9));
     ctx.restore();
   }
 
-  fold(
-    "M126 517 L307 370 L382 412 Z",
-    [126, 517, 382, 412],
-    "#9da4ab",
-    "#17191e"
-  );
-
-  fold(
-    "M126 517 L159 278 L704 46 Z",
-    [136, 510, 316, 230],
-    "#9ea4aa",
-    "#252932"
-  );
-
-  fold(
-    "M6 207 L704 46 L159 278 Z",
-    [140, 161, 177, 270],
-    "#adb6bf",
-    "#ffffff"
-  );
-
-  fold(
-    "M307 370 L704 46 L446 450 Z",
-    [446, 450, 357, 311],
-    "#ffffff",
-    "#929ba8"
-  );
-
+  fold("M126 517 L307 370 L382 412 Z", [126, 517, 382, 412], "#9da4ab", "#17191e");
+  fold("M126 517 L159 278 L704 46 Z", [136, 510, 316, 230], "#9ea4aa", "#252932");
+  fold("M6 207 L704 46 L159 278 Z", [140, 161, 177, 270], "#adb6bf", "#ffffff");
+  fold("M307 370 L704 46 L446 450 Z", [446, 450, 357, 311], "#ffffff", "#929ba8");
   return plane;
 }
 
 function createTrail() {
-  const path = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "path"
-  );
-
-  path.setAttribute(
-    "d",
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d",
     "M12 528 C155 335 205 600 365 410 C455 300 278 288 296 390 C318 478 486 349 532 176"
   );
-
   const length = path.getTotalLength();
+  return Array.from({ length: 43 }, (_, i) => path.getPointAtLength(length * i / 42));
+}
 
-  return Array.from({ length: 43 }, (_, i) =>
-    path.getPointAtLength((length * i) / 42)
-  );
+const greens = ["#0e1d20", "#0b3226", "#0d4a31", "#126640", "#188853", "#37b76c"];
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+function tile(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x - size / 2, y - size / 2, size, size, size * 0.16);
+  ctx.fill();
+}
+
+function createGrid(canvas: HTMLCanvasElement, seeds: number[]) {
+  const box = canvas.getBoundingClientRect();
+  const parent = canvas.parentElement!;
+  const button = parent.getBoundingClientRect();
+  const left = button.left - box.left;
+  const top = button.top - box.top;
+  const wide = left > 1;
+  const textBottom = (parent.previousElementSibling?.getBoundingClientRect().bottom ?? 0) - box.top;
+  const scale = button.width / width;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const columns = Math.round(box.width / (18 * scale));
+  const step = box.width / columns;
+  const size = step * 0.76;
+  const start = top + 180 * scale;
+  const bottom = wide ? box.height - 20 : top + 540 * scale;
+  const rows = Math.floor((bottom - start) / step);
+  const layer = document.createElement("canvas");
+  layer.width = canvas.width = Math.round(box.width * ratio);
+  layer.height = canvas.height = Math.round(box.height * ratio);
+  const background = layer.getContext("2d")!;
+  background.scale(ratio, ratio);
+
+  // Keep the colours stable while the cursor and the plane move.
+  const cells = Array.from({ length: columns * rows }, (_, i) => {
+    const x = (i % columns + 0.5) * step;
+    const y = start + (Math.floor(i / columns) + 0.5) * step;
+    const seed = (seeds[i] ??= Math.random());
+    const shade = Math.floor(seed ** 2.4 * greens.length);
+    const across = wide ? clamp((x / left - 0.82) / 0.32) : 1;
+    const below = clamp((y - textBottom) / 45);
+    const opacity = 0.055 + 0.945 * Math.max(across, below);
+    background.globalAlpha = opacity;
+    tile(background, x, y, size, greens[shade]);
+    return { x, y, seed, opacity, heat: 0 };
+  });
+
+  return { layer, cells, left, top, scale, ratio, step, size };
 }
 
 export default function PixelFlight() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointer = useRef({ x: -100, y: -100 });
   const progress = useRef(0);
-
+  const seeds = useRef<number[]>([]);
   const [plane] = useState(createPlane);
   const [trail] = useState(createTrail);
   const [active, setActive] = useState(false);
-
   const visible = useInView(canvas);
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (!visible) return;
+    const surface = canvas.current;
+    if (!visible || !surface) return;
 
-    const ctx = canvas.current!.getContext("2d")!;
-
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
-
+    const ctx = surface.getContext("2d")!;
     const route = new Path2D(
       "M126 517 Q70 555 15 570 M90 584 C583 584 722 357 590 379 C521 391 520 470 550 485"
     );
-
+    let grid: ReturnType<typeof createGrid>;
     let frame = 0;
     let last = performance.now();
 
-    function tile(
-      x: number,
-      y: number,
-      size: number,
-      color: string
-    ) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
+    function shine(time: number, dt: number, opacity: number) {
+      const { step, size, cells } = grid;
+      const mouse = pointer.current;
+      ctx.shadowColor = "#57ffaf";
 
-      ctx.roundRect(
-        x - size / 2,
-        y - size / 2,
-        size,
-        size,
-        3
-      );
+      for (const cell of cells) {
+        const dx = Math.abs(cell.x - mouse.x) / step;
+        const dy = Math.abs(cell.y - mouse.y) / step;
+        const distance = dx + dy;
+        if (distance > 6 && cell.heat <= 0) continue;
 
-      ctx.fill();
+        const core = Math.max(dx, dy) <= 0.5;
+        const twinkle = 0.75 + 0.25 * Math.sin(time / 210 + cell.seed * 30);
+        const light = core ? 1 : clamp((1 - distance / 6) * (0.3 + cell.seed) * twinkle);
+        cell.heat = Math.max(light, cell.heat - dt * 1.55);
+        if (cell.heat < 0.04) continue;
+
+        ctx.globalAlpha = opacity * cell.heat * cell.opacity;
+        ctx.shadowBlur = cell.heat > 0.45 ? 18 * cell.heat : 0;
+        const color = cell.heat > 0.88 ? "#e2fff1" : "#72ffc0";
+        tile(ctx, cell.x, cell.y, size * (1 + cell.heat * 0.13), color);
+      }
+      ctx.shadowBlur = 0;
     }
 
     function draw(time: number) {
-      const dt = Math.min(
-        0.05,
-        Math.max(0, time - last) / 1000
-      );
-
+      const dt = Math.min(0.05, Math.max(0, time - last) / 1000);
       last = time;
-
-      const step = active
-        ? dt / flightDuration
-        : -dt / returnDuration;
-
-      progress.current = reduced
-        ? Number(active)
-        : Math.min(1, Math.max(0, progress.current + step));
-
+      const step = active ? dt / flightDuration : -dt / returnDuration;
+      progress.current = reduced ? Number(active) : clamp(progress.current + step);
       const t = progress.current;
       const p = t * t * (3 - 2 * t);
+      const { layer, left, top, scale, ratio } = grid;
 
-      ctx.clearRect(0, 0, width, height);
+      ctx.resetTransform();
+      ctx.clearRect(0, 0, layer.width, layer.height);
+      if (p > 0) {
+        ctx.globalAlpha = p;
+        ctx.drawImage(layer, 0, 0);
+      }
 
+      ctx.scale(ratio, ratio);
+      if (p > 0 && !reduced) shine(time, dt, p);
+
+      // The plane and its route stay in the original right-hand column.
+      ctx.translate(left, top);
+      ctx.scale(scale, scale);
       if (p < 1) {
         ctx.globalAlpha = 1 - p;
-        ctx.fillStyle = "#a5e4ff";
-        ctx.font = "20px monospace";
-
-        const marks = [
-          [78, 62],
-          [687, 20],
-          [50, 452],
-          [698, 473],
-        ];
-
-        for (const [x, y] of marks) {
-          ctx.fillText("+", x, y);
-        }
-
         ctx.strokeStyle = "#e1edf5";
         ctx.lineWidth = 1.4;
         ctx.setLineDash([8, 7]);
@@ -190,86 +182,39 @@ export default function PixelFlight() {
 
       if (p > 0) {
         ctx.globalAlpha = p;
-
-        for (let row = 0; row < 15; row++) {
-          for (let col = 0; col < 30; col++) {
-            const x = 12 + col * 24;
-            const y = 192 + row * 24;
-
-            const distance = Math.hypot(
-              x - pointer.current.x,
-              y - pointer.current.y
-            );
-
-            const glow = reduced
-              ? 0
-              : Math.max(0, 1 - distance / 90);
-
-            const shade =
-              5 + (row * 31 + col * 17 + row * col) % 11;
-
-            tile(
-              x,
-              y,
-              19,
-              `hsl(207 54% ${shade + 50 * glow}%)`
-            );
-          }
-        }
-
-        const wave = reduced
-          ? 1
-          : (time / (trailDuration * 1000)) % 1;
-
+        const wave = reduced ? 1 : (time / (trailDuration * 1000)) % 1;
         ctx.shadowColor = "#55caff";
-
         trail.forEach(({ x, y }, i) => {
           const position = i / (trail.length - 1);
-
           if (position > p) return;
-
-          const bright = Math.max(
-            0,
-            1 - Math.abs(position - wave) * 8
-          );
-
+          const bright = Math.max(0, 1 - Math.abs(position - wave) * 8);
           ctx.shadowBlur = 20 * bright;
-
-          const size =
-            12 + 6 * Math.abs(Math.cos(position * Math.PI));
-
-          tile(
-            x,
-            y,
-            size + bright * 2,
-            `hsl(198 95% ${70 + bright * 28}%)`
-          );
+          const size = 12 + 6 * Math.abs(Math.cos(position * Math.PI));
+          tile(ctx, x, y, size + bright * 2, `hsl(198 95% ${70 + bright * 28}%)`);
         });
-
         ctx.shadowBlur = 0;
       }
 
       ctx.globalAlpha = 1;
-
-      const scale = 1 - 0.68 * p;
+      const zoom = 1 - 0.68 * p;
       const lift = 12 * p - 22 * Math.sin(p * Math.PI);
+      ctx.drawImage(plane, 490 * p, lift, width * zoom, height * zoom);
 
-      ctx.drawImage(
-        plane,
-        490 * p,
-        lift,
-        width * scale,
-        height * scale
-      );
-
-      if (!reduced && (active || t > 0)) {
-        frame = requestAnimationFrame(draw);
-      }
+      if (!reduced && (active || t > 0)) frame = requestAnimationFrame(draw);
     }
 
-    draw(last);
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      grid = createGrid(surface, seeds.current);
+      draw(performance.now());
+    });
 
-    return () => cancelAnimationFrame(frame);
+    observer.observe(surface);
+    observer.observe(surface.parentElement!);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [active, visible, reduced, plane, trail]);
 
   return (
@@ -278,35 +223,21 @@ export default function PixelFlight() {
       className="pixel-flight"
       aria-label="Animate paper plane"
       aria-pressed={active}
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") {
-          setActive(true);
-        }
+      onPointerEnter={e => {
+        if (e.pointerType === "mouse") setActive(true);
       }}
-      onPointerLeave={(e) => {
+      onPointerLeave={e => {
         pointer.current = { x: -100, y: -100 };
-
-        if (e.pointerType === "mouse") {
-          setActive(false);
-        }
+        if (e.pointerType === "mouse") setActive(false);
       }}
-      onPointerMove={(e) => {
-        const box = e.currentTarget.getBoundingClientRect();
-
-        pointer.current = {
-          x: ((e.clientX - box.left) * width) / box.width,
-          y: ((e.clientY - box.top) * height) / box.height,
-        };
+      onPointerMove={e => {
+        const box = canvas.current!.getBoundingClientRect();
+        pointer.current = { x: e.clientX - box.left, y: e.clientY - box.top };
       }}
-      onClick={() => setActive((value) => !value)}
+      onClick={() => setActive(value => !value)}
       onBlur={() => setActive(false)}
     >
-      <canvas
-        ref={canvas}
-        width={width * 2}
-        height={height * 2}
-        aria-hidden="true"
-      />
+      <canvas ref={canvas} aria-hidden="true" />
     </button>
   );
 }
