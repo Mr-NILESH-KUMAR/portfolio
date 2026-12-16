@@ -3,6 +3,7 @@ import Home from "./sections/Home";
 import CounterflowProjects from "./sections/CounterflowProjects";
 import CounterflowSkills from "./sections/CounterflowSkills";
 import EmailDock from "./components/EmailDock";
+import Journey from "./sections/Journey";
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
         <CounterflowProjects />
 
         <CounterflowSkills />
+        <Journey />
       </main>
 
       <EmailDock />
