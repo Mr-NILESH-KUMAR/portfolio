@@ -402,13 +402,9 @@ useEffect(() => {
         aria-hidden="true"
       />
 
-      {portrait && !active && (
-        <span className="portrait-hint">
-          {window.matchMedia("(hover: hover)").matches
-            ? "Hover to decode"
-            : "Tap to decode"}
-        </span>
-      )}
+      {portrait && !active && window.matchMedia("(hover: none)").matches && (
+  <span className="portrait-hint">Tap to decode</span>
+)}
     </button>
   );
 }

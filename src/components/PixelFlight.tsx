@@ -49,7 +49,8 @@ function createTrail() {
     "M12 528 C155 335 205 600 365 410 C455 300 278 288 296 390 C318 478 486 349 532 176"
   );
   const length = path.getTotalLength();
-  return Array.from({ length: 43 }, (_, i) => path.getPointAtLength(length * i / 42));
+  const count = Math.ceil(length / 3);
+  return Array.from({ length: count + 1 }, (_, i) => path.getPointAtLength(length * i / count));
 }
 
 const greens = ["#0e1d20", "#0b3226", "#0d4a31", "#126640", "#188853", "#37b76c"];
@@ -62,7 +63,7 @@ function tile(ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
   ctx.fill();
 }
 
-function createGrid(canvas: HTMLCanvasElement, seeds: number[]) {
+function createGrid(canvas: HTMLCanvasElement, seeds: number[], trail: DOMPoint[]) {
   const box = canvas.getBoundingClientRect();
   const parent = canvas.parentElement!;
   const button = parent.getBoundingClientRect();
@@ -98,7 +99,25 @@ function createGrid(canvas: HTMLCanvasElement, seeds: number[]) {
     return { x, y, seed, opacity, heat: 0 };
   });
 
-  return { layer, cells, left, top, scale, ratio, step, size };
+  // Map the curve to the actual grid so the lit squares keep the same size and spacing.
+  const route = new Map<number, { position: number; strength: number }>();
+  trail.forEach((point, i) => {
+    const x = (left + point.x * scale) / step - 0.5;
+    const y = Math.max(0, (top + point.y * scale - start) / step - 0.5);
+
+    for (let row = Math.floor(y); row <= Math.ceil(y); row++) {
+      for (let col = Math.floor(x); col <= Math.ceil(x); col++) {
+        if (row >= rows || col < 0 || col >= columns) continue;
+        const index = row * columns + col;
+        const strength = clamp((1 - Math.hypot(col - x, row - y)) * 1.65);
+        if (strength > (route.get(index)?.strength ?? 0)) {
+          route.set(index, { position: i / (trail.length - 1), strength });
+        }
+      }
+    }
+  });
+
+  return { layer, cells, route, left, top, scale, ratio, step, size };
 }
 
 export default function PixelFlight() {
@@ -117,7 +136,7 @@ export default function PixelFlight() {
     if (!visible || !surface) return;
 
     const ctx = surface.getContext("2d")!;
-    const route = new Path2D(
+    const dashedLine = new Path2D(
       "M126 517 Q70 555 15 570 M90 584 C583 584 722 357 590 379 C521 391 520 470 550 485"
     );
     let grid: ReturnType<typeof createGrid>;
@@ -149,6 +168,21 @@ export default function PixelFlight() {
       ctx.shadowBlur = 0;
     }
 
+    function drawTrail(time: number, progress: number) {
+      const wave = (time / (trailDuration * 1000)) % 1;
+      const { cells, route, size } = grid;
+      ctx.shadowColor = "#24ff75";
+      for (const [index, { position, strength }] of route) {
+        if (position > progress) continue;
+        const { x, y } = cells[index];
+        const pulse = reduced ? 0 : Math.max(0, 1 - Math.abs(position - wave) * 9) ** 2;
+        ctx.globalAlpha = progress * strength;
+        ctx.shadowBlur = size * (0.52 + 1.1 * pulse) * strength;
+        tile(ctx, x, y, size, `hsl(141 100% ${59 + 32 * pulse}%)`);
+      }
+      ctx.shadowBlur = 0;
+    }
+
     function draw(time: number) {
       const dt = Math.min(0.05, Math.max(0, time - last) / 1000);
       last = time;
@@ -167,6 +201,7 @@ export default function PixelFlight() {
 
       ctx.scale(ratio, ratio);
       if (p > 0 && !reduced) shine(time, dt, p);
+      if (p > 0) drawTrail(time, p);
 
       // The plane and its route stay in the original right-hand column.
       ctx.translate(left, top);
@@ -176,23 +211,8 @@ export default function PixelFlight() {
         ctx.strokeStyle = "#e1edf5";
         ctx.lineWidth = 1.4;
         ctx.setLineDash([8, 7]);
-        ctx.stroke(route);
+        ctx.stroke(dashedLine);
         ctx.setLineDash([]);
-      }
-
-      if (p > 0) {
-        ctx.globalAlpha = p;
-        const wave = reduced ? 1 : (time / (trailDuration * 1000)) % 1;
-        ctx.shadowColor = "#55caff";
-        trail.forEach(({ x, y }, i) => {
-          const position = i / (trail.length - 1);
-          if (position > p) return;
-          const bright = Math.max(0, 1 - Math.abs(position - wave) * 8);
-          ctx.shadowBlur = 20 * bright;
-          const size = 12 + 6 * Math.abs(Math.cos(position * Math.PI));
-          tile(ctx, x, y, size + bright * 2, `hsl(198 95% ${70 + bright * 28}%)`);
-        });
-        ctx.shadowBlur = 0;
       }
 
       ctx.globalAlpha = 1;
@@ -205,7 +225,7 @@ export default function PixelFlight() {
 
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
-      grid = createGrid(surface, seeds.current);
+      grid = createGrid(surface, seeds.current, trail);
       draw(performance.now());
     });
 
