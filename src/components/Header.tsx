@@ -16,45 +16,77 @@ export default function Header({ resumeUrl }: HeaderProps) {
   const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>("main > section[id]")
-    );
+useEffect(() => {
+  const nav = document.getElementById("main-nav")!;
+  const anchors = nav.querySelectorAll("a");
 
-    setAvailable(sections.map((section) => section.id));
+  const items = links.flatMap((label, index) => {
+    const section = document.getElementById(label.toLowerCase());
 
-    function updateActive() {
-      const height = header.current?.offsetHeight ?? 0;
+    return section ? [{ section, link: anchors[index] }] : [];
+  });
 
-      const atBottom =
-        window.scrollY > 0 &&
-        window.scrollY + window.innerHeight >=
-          document.documentElement.scrollHeight - 1;
+  setAvailable(items.map(({ section }) => section.id));
 
-      let current = "home";
+  let stops: { id: string; x: number; y: number }[] = [];
 
-      for (const section of sections) {
-        if (
-          atBottom ||
-          section.getBoundingClientRect().top <= height + 2
-        ) {
-          current = section.id;
-        }
-      }
+  function updateActive() {
+    if (!stops.length) return;
 
-      setActive(current);
+    const y = window.scrollY;
+    let i = 0;
+
+    while (i + 1 < stops.length && stops[i + 1].y <= y + 1) {
+      i++;
     }
 
+    const from = stops[i];
+    const to = stops[i + 1] ?? from;
+
+    const distance = Math.max(1, to.y - from.y);
+    const progress = Math.min(1, Math.max(0, (y - from.y) / distance));
+
+    const x = from.x + (to.x - from.x) * progress;
+
+    nav.style.setProperty("--dot-x", x + "px");
+    setActive(from.id);
+  }
+
+  function measure() {
+    const height = header.current?.offsetHeight ?? 0;
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    const left = nav.getBoundingClientRect().left;
+
+    stops = items.map(({ section, link }) => {
+      const rect = link.getBoundingClientRect();
+      const top = section.getBoundingClientRect().top + window.scrollY;
+
+      return {
+        id: section.id,
+        x: rect.left + rect.width / 2 - left,
+        y: Math.min(top - height, maxY),
+      };
+    });
+
     updateActive();
+  }
 
-    window.addEventListener("scroll", updateActive);
-    window.addEventListener("resize", updateActive);
+  measure();
 
-    return () => {
-      window.removeEventListener("scroll", updateActive);
-      window.removeEventListener("resize", updateActive);
-    };
-  }, []);
+  const observer = new ResizeObserver(measure);
+  observer.observe(nav);
+
+  items.forEach(({ section }) => observer.observe(section));
+
+  window.addEventListener("scroll", updateActive, { passive: true });
+  window.addEventListener("resize", measure);
+
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("scroll", updateActive);
+    window.removeEventListener("resize", measure);
+  };
+}, []);
 
   useEffect(() => {
     if (menuOpen) {

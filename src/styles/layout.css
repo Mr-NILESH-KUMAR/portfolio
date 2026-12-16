@@ -60,21 +60,24 @@
   color: var(--color-accent);
 }
 
-.nav-links a::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--color-accent);
-  transform: translateX(-50%) scale(0);
-  transition: transform 0.25s ease;
-}
+@media (min-width: 769px) {
+  .nav-links {
+    position: relative;
+  }
 
-.nav-links a[aria-current="location"]::after {
-  transform: translateX(-50%) scale(1);
+  .nav-links::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    pointer-events: none;
+    transform: translateX(calc(var(--dot-x, 0px) - 50%));
+    transition: transform 120ms ease-out;
+  }
 }
 
 .header-actions {
@@ -245,10 +248,6 @@
     width: 100%;
     padding: 12px 0;
     font-size: 16px;
-  }
-
-  .nav-links a::after {
-    display: none;
   }
 
   .resume-link {
