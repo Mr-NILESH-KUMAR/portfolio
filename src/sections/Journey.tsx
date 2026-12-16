@@ -29,14 +29,21 @@ function InfinityRibbon() {
       aria-hidden="true"
     >
       <motion.g
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeDasharray="0.1 7.9"
-        initial={{ strokeDashoffset: 0 }}
-        whileInView={{ strokeDashoffset: reduced ? 0 : -64 }}
-        viewport={{ once: true }}
-        transition={{ duration: 4, ease: "easeInOut" }}
-      >
+  strokeWidth="2.2"
+  strokeLinecap="round"
+  strokeDasharray="0.1 7.9"
+  style={{ filter: "drop-shadow(0 0 3px #58caff99)" }}
+  initial={{ strokeDashoffset: 0, opacity: 1 }}
+  whileInView={reduced ? undefined : {
+    strokeDashoffset: [0, -240],
+    opacity: [1, 0.75, 1],
+    transition: {
+      duration: 4,
+      ease: "linear",
+      repeat: Infinity,
+    },
+  }}
+>
         {Array.from({ length: 21 }, (_, index) => {
           const i = index - 10;
           const right = 550 + 3.6 * i;
