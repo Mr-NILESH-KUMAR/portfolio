@@ -1,46 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" width="720" height="480" font-family="Arial, sans-serif" fill="#f5f7ff">
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="720" height="250" viewBox="0 0 720 250" font-family="Inter, 'Segoe UI', Arial, sans-serif" fill="#eef7ff">
   <title>WorkLens AI — Layoff risk distribution</title>
   <defs>
-    <radialGradient id="light" cx=".12" cy=".88" r=".92">
-      <stop stop-color="#223c68"/>
-      <stop offset="1" stop-color="#101a30"/>
-    </radialGradient>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <circle r="1.4" cx="8" cy="8" fill="#a5caff" opacity=".16"/>
-    </pattern>
+    <linearGradient id="navy" x2="0" y2="1">
+      <stop stop-color="#0f2143" stop-opacity="0"/>
+      <stop offset=".15" stop-color="#0e2040"/>
+      <stop offset="1" stop-color="#09162d"/>
+    </linearGradient>
+    <linearGradient id="accent">
+      <stop stop-color="#a77bf5"/>
+      <stop offset="1" stop-color="#788eff"/>
+    </linearGradient>
+    <linearGradient id="blue">
+      <stop stop-color="#698aff"/>
+      <stop offset="1" stop-color="#54b1ed"/>
+    </linearGradient>
+    <linearGradient id="cyan">
+      <stop stop-color="#49bcdf"/>
+      <stop offset="1" stop-color="#70e0ec"/>
+    </linearGradient>
   </defs>
-  <rect width="720" height="480" fill="url(#light)"/>
-  <rect width="720" height="480" fill="url(#grid)"/>
-  <g stroke="#9eadff" stroke-width="6" stroke-linecap="round">
-    <path d="M46 57V46m11 11V35m11 22V40"/>
-  </g>
-  <text x="82" y="55" font-size="25" font-weight="bold">WorkLens AI</text>
-  <path d="M44 84H676M380 238H676M380 318H676" stroke="#93aacc" stroke-opacity=".3"/>
-  <text x="44" y="138" font-weight="bold" font-size="38" letter-spacing="-1">Layoff risk distribution</text>
-  <g transform="translate(190 297)">
-    <circle r="142" fill="#0e1d38" stroke="#6889bc" stroke-opacity=".5"/>
-    <!-- Arc lengths follow the 34 / 33 / 33 split with a small gap between categories. -->
-    <g transform="rotate(-90)" fill="none" stroke-width="33">
-      <circle r="115" stroke="#ff8185" stroke-dasharray="238 485" stroke-dashoffset="-4"/>
-      <circle r="115" stroke="#ffc36d" stroke-dasharray="230.5 492.5" stroke-dashoffset="-250"/>
-      <circle r="115" stroke="#4ddbc0" stroke-dasharray="230.5 492.5" stroke-dashoffset="-488"/>
+  <rect width="720" height="250" fill="url(#navy)"/>
+  <path d="M56 22H664" stroke="#86c8fb" stroke-opacity=".22"/>
+  <text x="56" y="74" font-size="30" font-weight="600" letter-spacing="-.6">Layoff risk</text>
+  <text x="664" y="73" text-anchor="end" font-size="25" fill="#b7cee7">20,000 profiles</text>
+  <!-- 34%, 33%, 33% of the bar, excluding the two 6px gutters. -->
+  <rect x="56" y="99" width="202.64" height="13" rx="6" fill="url(#accent)"/>
+  <rect x="264.64" y="99" width="196.68" height="13" rx="6" fill="url(#blue)"/>
+  <rect x="467.32" y="99" width="196.68" height="13" rx="6" fill="url(#cyan)"/>
+  <g text-anchor="middle">
+    <g font-size="24" font-weight="500">
+      <text x="157" y="155" fill="#c2abff">High</text>
+      <text x="363" y="155" fill="#96c3ff">Medium</text>
+      <text x="566" y="155" fill="#81dfed">Low</text>
     </g>
-    <g text-anchor="middle">
-      <text y="4" font-weight="bold" font-size="46" letter-spacing="-1">20,000</text>
-      <text y="35" fill="#c4d4ec" font-size="21">profiles</text>
-    </g>
-  </g>
-  <g font-size="26">
-    <circle cx="389" cy="197" r="8" fill="#ff8185"/>
-    <circle cx="389" cy="277" r="8" fill="#ffc36d"/>
-    <circle cx="389" cy="357" r="8" fill="#4ddbc0"/>
-    <text x="413" y="206">High</text>
-    <text x="413" y="286">Medium</text>
-    <text x="413" y="366">Low</text>
-    <g text-anchor="end" font-weight="bold" font-size="30">
-      <text x="674" y="207">6,797</text>
-      <text x="674" y="287">6,601</text>
-      <text x="674" y="367">6,602</text>
+    <g font-size="39" font-weight="bold" letter-spacing="-.8">
+      <text x="157" y="205">6,797</text>
+      <text x="363" y="205">6,601</text>
+      <text x="566" y="205">6,602</text>
     </g>
   </g>
 </svg>

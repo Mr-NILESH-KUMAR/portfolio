@@ -125,16 +125,19 @@ export default function PixelFlight() {
   const pointer = useRef({ x: -100, y: -100 });
   const progress = useRef(0);
   const seeds = useRef<number[]>([]);
-  const [plane] = useState(createPlane);
-  const [trail] = useState(createTrail);
+  const planeCache = useRef<HTMLCanvasElement | null>(null);
+  const trailCache = useRef<ReturnType<typeof createTrail> | null>(null);
   const [active, setActive] = useState(false);
-  const visible = useInView(canvas);
+  const visible = useInView(canvas, { margin: "200px 0px" });
   const reduced = useReducedMotion();
 
   useEffect(() => {
     const surface = canvas.current;
     if (!visible || !surface) return;
 
+    // Rasterize the plane once, shortly before the contact section enters view.
+    const plane = planeCache.current ??= createPlane();
+    const trail = trailCache.current ??= createTrail();
     const ctx = surface.getContext("2d")!;
     const dashedLine = new Path2D(
       "M126 517 Q70 555 15 570 M90 584 C583 584 722 357 590 379 C521 391 520 470 550 485"
@@ -235,7 +238,7 @@ export default function PixelFlight() {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [active, visible, reduced, plane, trail]);
+  }, [active, visible, reduced]);
 
   return (
     <button

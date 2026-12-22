@@ -1,11 +1,13 @@
 node_modules/
 dist/
 public/images/portrait.webp
+public/images/portrait-*.webp
 public/images/n-logo.webp
 .vite/
 coverage/
 test-results/
 playwright-report/
+lighthouse-reports/
 
 .env
 .env.*

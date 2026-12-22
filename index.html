@@ -54,7 +54,13 @@
     <meta name="theme-color" content="#080B10" />
 
     <link rel="icon" type="image/webp" href="/images/n-logo.webp" />
-    <link rel="preload" as="image" href="/images/portrait.webp" fetchpriority="high" />
+    <link
+      rel="preload"
+      as="image"
+      imagesrcset="./images/portrait-400.webp 400w, ./images/portrait-672.webp 672w, ./images/portrait-880.webp 880w, ./images/portrait.webp 1254w"
+      imagesizes="(max-width: 768px) min(100vw - 40px, 440px), min(46.8vw, 674px, max(400px, 100svh - 192px))"
+      fetchpriority="high"
+    />
   </head>
 
   <body>

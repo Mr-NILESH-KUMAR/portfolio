@@ -1,4 +1,12 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
+
+async function expectCanvasPainted(control: Locator) {
+  await expect.poll(() => control.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+    const context = canvas.getContext("2d")!;
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    return pixels.some(value => value !== 0);
+  })).toBe(true);
+}
 
 const viewports = [
   [320, 568], [375, 667], [390, 844], [430, 932], [568, 320],
@@ -57,16 +65,28 @@ test.describe("touch with motion enabled", () => {
 
   test("handles rotation, interactive canvases and skill filters", async ({ page }) => {
     await page.goto("/");
+    const portrait = page.locator(".portrait");
+    await portrait.locator("img").evaluate((photo: HTMLImageElement) => photo.decode());
+    const portraits = await page.evaluate(() =>
+      performance.getEntriesByType("resource")
+        .filter(entry => entry.name.includes("/images/portrait"))
+        .map(entry => new URL(entry.name).pathname)
+    );
+    expect(portraits).toEqual(["/images/portrait-400.webp"]);
     await page.getByRole("button", { name: "Open menu" }).tap();
     await page.setViewportSize({ width: 844, height: 390 });
     await expect(page.locator(".menu-toggle")).toHaveAttribute("aria-expanded", "false");
     await page.setViewportSize({ width: 375, height: 667 });
     await expect(page.locator("#main-nav")).toBeHidden();
-    const portrait = page.locator(".portrait");
     await portrait.tap();
     await expect(portrait).toHaveAttribute("aria-pressed", "true");
+    await expect(portrait.locator("img")).toHaveCSS("visibility", "hidden");
+    await expectCanvasPainted(portrait);
+    await portrait.tap();
+    await expect(portrait.locator("img")).toHaveCSS("visibility", "visible");
     await page.getByRole("button", { name: "Pause motion" }).tap();
     await expect(page.locator(".skills-rows")).toHaveAttribute("data-paused", "true");
+    await expect(page.locator(".skills-rows .skill-box").first()).toBeAttached();
     await page.getByRole("button", { name: "Languages" }).tap();
     await expect(page.locator(".skills-grid")).toContainText("Python");
     await page.getByRole("button", { name: "All", exact: true }).tap();
@@ -75,5 +95,6 @@ test.describe("touch with motion enabled", () => {
     const plane = page.getByRole("button", { name: "Animate paper plane" });
     await plane.tap();
     await expect(plane).toHaveAttribute("aria-pressed", "true");
+    await expectCanvasPainted(plane);
   });
 });

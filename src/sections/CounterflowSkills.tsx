@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   AnimatePresence,
@@ -105,7 +105,7 @@ function SkillRow({
     settings.firstRowDelay +
     index * settings.rowStagger;
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const frame = viewport.current;
     const list = group.current;
 
@@ -130,8 +130,6 @@ function SkillRow({
           (width * repeats) / settings.pixelsPerSecond,
       });
     };
-
-    measure();
 
     const observer = new ResizeObserver(measure);
 
@@ -233,6 +231,7 @@ export default function CounterflowSkills() {
   const section = useRef<HTMLElement>(null);
 
   const onScreen = useInView(section);
+  const nearScreen = useInView(section, { once: true, margin: "600px 0px" });
   const reduced = useReducedMotion();
 
   const [category, setCategory] = useState("All");
@@ -358,12 +357,10 @@ export default function CounterflowSkills() {
               className="skills-rows"
               data-paused={paused || !onScreen}
             >
-              {rows.map((row, index) => (
-                <SkillRow
-                  key={index}
-                  skills={row}
-                  index={index}
-                />
+              {rows.map((row, index) => nearScreen ? (
+                <SkillRow key={index} skills={row} index={index} />
+              ) : (
+                <div key={index} className="skill-row" aria-hidden="true" />
               ))}
             </div>
           ) : (

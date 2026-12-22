@@ -51,6 +51,25 @@
   object-fit: cover;
 }
 
+.worklens-preview {
+  height: 100%;
+  background: #102245;
+}
+
+.worklens-preview img {
+  height: 51%;
+  object-position: center 48%;
+}
+
+.worklens-preview::after {
+  content: "";
+  position: relative;
+  display: block;
+  height: 52%;
+  margin-top: -2%;
+  background: url("/images/projects/worklens.svg") center / 100% 100% no-repeat;
+}
+
 .project-fallback {
   display: grid;
   place-items: center;

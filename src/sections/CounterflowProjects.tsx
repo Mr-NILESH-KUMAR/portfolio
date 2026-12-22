@@ -39,14 +39,19 @@ function ProjectImage({ project }: { project: Project }) {
     );
   }
 
-  return (
+  const worklens = project.id === "worklens-ai";
+  const image = (
     <img
       src={import.meta.env.BASE_URL + project.image}
       alt={project.imageAlt}
+      width={worklens ? 2048 : 720}
+      height={worklens ? 1279 : 405}
       loading="lazy"
       onError={() => setFailed(true)}
     />
   );
+
+  return worklens ? <div className="worklens-preview">{image}</div> : image;
 }
 
 function ProjectDetails({ project }: { project: Project }) {

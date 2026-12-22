@@ -50,8 +50,8 @@ export const projects: Project[] = [
       "Tailwind CSS",
     ],
 
-    image: "images/projects/worklens.svg",
-    imageAlt: "Layoff risk among 20,000 profiles. High 6,797, medium 6,601, low 6,602.",
+    image: "images/projects/worklens-logo.webp",
+    imageAlt: "WorkLens AI — Workforce Risk Analytics. Layoff risk among 20,000 profiles. High 6,797, medium 6,601, low 6,602.",
 
     github: "https://github.com/Mr-NILESH-KUMAR/WorkLens-AI",
     demo: "https://work-lens-ai.vercel.app/",

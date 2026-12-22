@@ -11,6 +11,11 @@ interface PortraitProps {
 }
 
 const { revealDuration, restoreDuration } = motionSettings.portrait;
+const portraitUrl = import.meta.env.BASE_URL + "images/portrait.webp";
+const portraitSrcSet = [400, 672, 880]
+  .map(width => `${import.meta.env.BASE_URL}images/portrait-${width}.webp ${width}w`)
+  .concat(`${portraitUrl} 1254w`)
+  .join(", ");
 
 function preparePortrait(
   photo: HTMLImageElement,
@@ -54,7 +59,7 @@ function preparePortrait(
 }
 
 export default function IdentityDecoded({
-  src = import.meta.env.BASE_URL + "images/portrait.webp",
+  src = portraitUrl,
   alt = "Nilesh Kumar",
   fontSize,
 }: PortraitProps) {
@@ -73,8 +78,12 @@ export default function IdentityDecoded({
 
   const visible = useInView(button);
   const reduced = useReducedMotion();
+  const showHint = !active && window.matchMedia("(hover: none)").matches;
+  // Keep the prepared layer for the return animation and subsequent interactions.
+  const needsCanvas = active || portrait !== null;
 
   useEffect(() => {
+    if (!needsCanvas) return;
     const photo = image.current;
     const surface = canvas.current;
 
@@ -99,7 +108,7 @@ export default function IdentityDecoded({
       observer.disconnect();
       photo.removeEventListener("load", prepare);
     };
-  }, [src, fontSize]);
+  }, [src, fontSize, needsCanvas]);
 
 const pattern = useRef<number[]>([]);
 
@@ -368,7 +377,7 @@ useEffect(() => {
       ref={button}
       type="button"
       className="portrait"
-      aria-label={`ASCII portrait of ${alt}`}
+      aria-label={`${showHint ? "Tap to decode " : ""}ASCII portrait of ${alt}`}
       aria-pressed={active}
 
       onPointerEnter={(event) => {
@@ -395,6 +404,10 @@ useEffect(() => {
         ref={image}
         fetchPriority="high"
         src={src}
+        srcSet={src === portraitUrl ? portraitSrcSet : undefined}
+        sizes="(max-width: 768px) min(100vw - 40px, 440px), min(46.8vw, 674px, max(400px, 100svh - 192px))"
+        width={1254}
+        height={1254}
         alt={alt}
       />
 
@@ -403,9 +416,9 @@ useEffect(() => {
         aria-hidden="true"
       />
 
-      {portrait && !active && window.matchMedia("(hover: none)").matches && (
-  <span className="portrait-hint">Tap to decode</span>
-)}
+      {showHint && (
+        <span className="portrait-hint">Tap to decode</span>
+      )}
     </button>
   );
 }
