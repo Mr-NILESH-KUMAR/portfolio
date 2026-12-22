@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LuArrowUpRight, LuMenu, LuX } from "react-icons/lu";
+import EmailDock from "./EmailDock";
 import "../styles/layout.css";
 
 const links = ["Home", "Work", "Skills", "Journey", "Contact"];
@@ -89,11 +90,13 @@ useEffect(() => {
 }, []);
 
   useEffect(() => {
-    if (menuOpen) {
-      document
-        .querySelector<HTMLAnchorElement>("#main-nav a[href]")
-        ?.focus();
-    }
+    if (!menuOpen) return;
+
+    document.querySelector<HTMLAnchorElement>("#main-nav a[href]")?.focus();
+    const mobile = window.matchMedia("(max-width: 768px)");
+    const closeMenu = () => setMenuOpen(false);
+    mobile.addEventListener("change", closeMenu);
+    return () => mobile.removeEventListener("change", closeMenu);
   }, [menuOpen]);
 
   return (
@@ -155,6 +158,7 @@ useEffect(() => {
         </nav>
 
         <div className="header-actions">
+          <EmailDock />
 
           {resumeUrl && (
             <a

@@ -4,6 +4,8 @@ public/images/portrait.webp
 public/images/n-logo.webp
 .vite/
 coverage/
+test-results/
+playwright-report/
 
 .env
 .env.*

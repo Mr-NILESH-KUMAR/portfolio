@@ -221,7 +221,6 @@ function ProjectRow({
 
         <motion.div
           className="project-links"
-          style={{ paddingRight: mobile ? 100 : 0 }}
           {...reveal(delays.links)}
         >
           {project.demo && (

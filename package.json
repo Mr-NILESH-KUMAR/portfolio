@@ -8,7 +8,8 @@
     "prebuild": "node scripts/images.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:responsive": "npm run build && playwright test tests/responsive.spec.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",
@@ -19,6 +20,7 @@
     "react-icons": "^5.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

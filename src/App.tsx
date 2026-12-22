@@ -1,5 +1,4 @@
 import Header from "./components/Header";
-import EmailDock from "./components/EmailDock";
 import Home from "./sections/Home";
 import CounterflowProjects from "./sections/CounterflowProjects";
 import CounterflowSkills from "./sections/CounterflowSkills";
@@ -28,8 +27,6 @@ export default function App() {
         <Journey resumeUrl={resumeUrl} />
         <Contact />
       </main>
-
-      <EmailDock />
     </>
   );
 }

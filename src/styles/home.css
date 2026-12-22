@@ -201,7 +201,7 @@
   .home-stats {
     justify-content: center;
     align-items: flex-start;
-    padding-block: 20px 92px;
+    padding-block: 20px;
   }
 
   .home-stats > div {

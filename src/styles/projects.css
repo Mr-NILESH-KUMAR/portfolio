@@ -109,6 +109,12 @@
   color: var(--color-muted);
 }
 
+@media (pointer: coarse) {
+  .project-content summary {
+    padding-block: 10px;
+  }
+}
+
 .project-tech,
 .project-links {
   display: flex;

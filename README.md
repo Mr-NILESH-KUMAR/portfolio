@@ -19,6 +19,12 @@ npm run dev
 
 Open the local URL printed by Vite.
 
+## Responsive tests
+
+Run `npm run test:responsive` to build the site and test it locally with Playwright. On Windows the tests use Microsoft Edge. On other platforms install Chromium once with `npx playwright install chromium`.
+
+The tests check navigation, project details and horizontal overflow at 14 viewport sizes. A separate touch test covers rotation, the portrait, skills and paper plane. Failed tests save screenshots under `test-results/`.
+
 ## Updating the portfolio
 
 Edit the content in `src/data/`. The portrait and logo live in `public/images/`. The project previews in `public/images/projects/` are standalone SVG charts. To replace one with a screenshot, update the image path and alt text in `src/data/projects.ts`. Use a 3:2 image for WorkLens AI and 16:9 for the others.

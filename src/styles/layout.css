@@ -2,6 +2,14 @@
   position: sticky;
   top: 0;
   z-index: 100;
+}
+
+/* Keep the blur off the fixed email dock's containing block. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background-color: rgba(8, 11, 16, 0.9);
   backdrop-filter: blur(16px);
 }
@@ -120,8 +128,8 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   font-size: 24px;
   color: var(--color-text);
 }
@@ -213,6 +221,46 @@
   transform: translateY(0);
 }
 
+@media (max-width: 1024px) {
+  .navbar {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .nav-links {
+    justify-self: center;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+
+  .email-dock {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    border: none;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .email-link {
+    padding: 13px;
+  }
+
+  .email-address {
+    display: none;
+  }
+
+  .copy-button {
+    width: 44px;
+  }
+
+  .copy-status {
+    top: calc(100% + 4px);
+    bottom: auto;
+  }
+}
+
 @media (max-width: 768px) {
   .navbar {
     grid-template-columns: 1fr auto;
@@ -220,6 +268,10 @@
 
   .logo img {
     width: 70px;
+  }
+
+  .logo {
+    min-height: 44px;
   }
 
   .menu-toggle {
@@ -232,6 +284,10 @@
     left: 0;
     right: 0;
     display: none;
+    justify-self: stretch;
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
@@ -251,28 +307,35 @@
   }
 
   .resume-link {
+    min-height: 44px;
     padding: 7px 14px;
     font-size: 13px;
   }
+}
+
+@media (max-width: 374px) {
+  .logo img {
+    width: 56px;
+  }
 
   .header-actions {
-    gap: 10px;
+    gap: 4px;
   }
 
-  .email-dock {
-    right: 18px;
-    bottom: calc(18px + env(safe-area-inset-bottom));
+  .resume-link {
+    padding-inline: 10px;
   }
 
-  .email-link {
-    padding: 13px;
-  }
-
-  .email-address {
+  .resume-link svg {
     display: none;
   }
+}
 
-  .copy-button {
-    width: 44px;
+@media (max-width: 768px) and (max-height: 400px) {
+  .nav-links.is-open {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 16px;
+    padding-block: 8px;
   }
 }
