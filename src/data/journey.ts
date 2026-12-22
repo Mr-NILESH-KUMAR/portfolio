@@ -4,7 +4,7 @@ export interface JourneyItem {
   period?: string;
   title: string;
   subtitle: string;
-  description: string;
+  description?: string;
 }
 
 const { education, codingStats } = profile;
@@ -14,7 +14,6 @@ export const educationTimeline: JourneyItem[] = [
     period: `${education.startYear} - ${education.graduationYear}`,
     title: education.institution,
     subtitle: `${education.degree} in ${education.branch}`,
-    description: `Current CGPA: ${education.cgpa}/10`,
   },
 
   {

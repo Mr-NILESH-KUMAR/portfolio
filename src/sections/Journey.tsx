@@ -144,9 +144,11 @@ function Milestone({
           </span>
         )}
 
-        <span className="timeline-description">
-          {item.description}
-        </span>
+        {item.description && (
+          <span className="timeline-description">
+            {item.description}
+          </span>
+        )}
       </p>
     </motion.li>
   );
@@ -217,7 +219,7 @@ export default function Journey({
       {resumeUrl && (
         <div className="journey-footer">
           <a href={resumeUrl} download>
-            Download résumé
+            Download Resume
             <LuArrowUpRight aria-hidden="true" />
           </a>
         </div>

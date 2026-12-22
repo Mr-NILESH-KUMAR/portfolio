@@ -90,11 +90,6 @@ export default function Home({ workAvailable = false }: HomeProps) {
           <dt>Codeforces peak</dt>
           <dd>{codingStats.peakRating}</dd>
         </div>
-
-        <div>
-          <dt>CGPA</dt>
-          <dd>{education.cgpa}</dd>
-        </div>
       </dl>
     </section>
   );

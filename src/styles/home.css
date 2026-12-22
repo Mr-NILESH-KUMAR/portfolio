@@ -199,8 +199,14 @@
   }
 
   .home-stats {
-    justify-content: space-between;
+    justify-content: center;
     align-items: flex-start;
     padding-block: 20px 92px;
+  }
+
+  .home-stats > div {
+    flex: 1;
+    padding-inline: 0;
+    text-align: center;
   }
 }

@@ -14,7 +14,6 @@ export const profile = {
     shortName: "BIT Mesra",
     startYear: 2024,
     graduationYear: 2028,
-    cgpa: 8.2,
   },
 
   contact: {
@@ -29,7 +28,7 @@ export const profile = {
   },
 
   codingStats: {
-    problemsSolved: "300+",
+    problemsSolved: "600+",
     peakRating: 1307,
     rank: "Pupil",
   },

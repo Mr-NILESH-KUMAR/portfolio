@@ -163,7 +163,7 @@ useEffect(() => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Résumé
+              Resume
               <LuArrowUpRight aria-hidden="true" />
             </a>
           )}
