@@ -34,4 +34,6 @@ npm run build
 npm run preview
 ```
 
-The build runs TypeScript checks and generates `dist/`. Check the navigation, images and contact links in the preview on desktop and mobile. Publish the contents of `dist/` to GitHub Pages.
+The build runs TypeScript checks and generates `dist/`. Check the navigation, images and contact links in the preview on desktop and mobile. Cloudflare Pages builds the `main` branch and publishes `dist/` at [nilesh-kumar.pages.dev](https://nilesh-kumar.pages.dev/).
+
+The search and sharing metadata in `index.html` uses Cloudflare as the canonical site. If the domain changes, update the absolute URLs there and in `public/robots.txt` and `public/sitemap.xml`. The 1200 × 630 sharing card is a static file at `public/images/portfolio-card.jpg`.
