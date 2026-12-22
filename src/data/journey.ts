@@ -20,15 +20,13 @@ export const educationTimeline: JourneyItem[] = [
     period: "2021 - 2023",
     title: "Sant Tulsi Das Inter College, Rehla",
     subtitle: "Higher Secondary Education (Class XII)",
-    description:
-      "Physics, Chemistry, Mathematics and Computer Science | 79.6%",
+    description: "Physics, Chemistry, Mathematics and Computer Science",
   },
 
   {
     period: "2011 - 2021",
     title: "M. Draupadi ND GGS Public School",
     subtitle: "Secondary Education (Class X)",
-    description: "Percentage: 83.6%",
   },
 ];
 
