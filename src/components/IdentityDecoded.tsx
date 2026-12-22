@@ -54,7 +54,7 @@ function preparePortrait(
 }
 
 export default function IdentityDecoded({
-  src = import.meta.env.BASE_URL + "images/portrait.png",
+  src = import.meta.env.BASE_URL + "images/portrait.webp",
   alt = "Nilesh Kumar",
   fontSize,
 }: PortraitProps) {
@@ -393,6 +393,7 @@ useEffect(() => {
     >
       <img
         ref={image}
+        fetchPriority="high"
         src={src}
         alt={alt}
       />

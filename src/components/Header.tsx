@@ -124,7 +124,9 @@ useEffect(() => {
           onClick={() => setMenuOpen(false)}
         >
           <img
-            src={import.meta.env.BASE_URL + "images/n-logo.png"}
+            src={import.meta.env.BASE_URL + "images/n-logo.webp"}
+            width={264}
+            height={132}
             alt="Nilesh Kumar home"
           />
         </a>
