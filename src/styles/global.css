@@ -1,6 +1,7 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/playfair-display/wght-italic.css";
 :root {
+  color-scheme: dark;
   --color-bg: #080b10;
   --color-surface: #10151d;
   --color-text: #f5f4ef;
@@ -16,6 +17,28 @@
   --header-height: 80px;
   --page-padding: clamp(20px, 5vw, 72px);
   --section-spacing: clamp(80px, 10vw, 140px);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #fff8e9;
+  --color-surface: #fff3da;
+  --color-text: #2c1508;
+  --color-muted: #654022;
+  --color-accent: #974900;
+  --color-border: #d69a43;
+  --gold: #de8700;
+  --max-width: 1630px;
+  --gold-button: linear-gradient(175deg, #ffc13c, #efa004);
+  --gold-type: linear-gradient(168deg,
+    #8e4200 12%, #d78800 32%, #ffbf37 42%,
+    #a85200 55%, #db8500 66%, #783500 82%);
+}
+
+@media (min-width: 1441px) {
+  :root[data-theme="light"] {
+    --header-height: clamp(80px, 5.2vw, 90px);
+  }
 }
 
 *,
@@ -96,6 +119,38 @@ img {
   font-family: var(--font-secondary);
   font-style: italic;
   font-weight: 500;
+}
+
+@supports (background-clip: text) {
+  [data-theme="light"] .accent-text {
+    background: var(--gold-type);
+    background-clip: text;
+    color: transparent;
+    padding: .18em .1em;
+    margin: -.18em -.1em;
+    -webkit-text-stroke: .007em #9b520060;
+  }
+}
+
+[data-theme="light"] :is(.work-link, .project-demo) {
+  color: var(--color-text);
+  background: var(--gold-button);
+  box-shadow: inset 0 1px 0 #fff8d6, 0 2px 5px #8a500012;
+}
+
+[data-theme="light"] :is(.work-link, .project-demo):hover {
+  background: #ffbf35;
+}
+
+[data-theme="light"] .section-label::before {
+  background: var(--gold);
+}
+
+@media (forced-colors: active) {
+  [data-theme="light"] .accent-text {
+    color: CanvasText;
+    -webkit-text-stroke: 0;
+  }
 }
 
 .section-label {

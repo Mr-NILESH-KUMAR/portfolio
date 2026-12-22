@@ -1,9 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { LuArrowUpRight, LuMenu, LuX } from "react-icons/lu";
+import { LuArrowUpRight, LuMenu, LuMoon, LuSun, LuX } from "react-icons/lu";
 import EmailDock from "./EmailDock";
+import { useTheme } from "../theme";
 import "../styles/layout.css";
 
 const links = ["Home", "Work", "Skills", "Journey", "Contact"];
+
+function ThemeToggle() {
+  const { light, toggle } = useTheme();
+  const label = light ? "Switch to dark mode" : "Switch to light mode";
+
+  return (
+    <button type="button" className="theme-toggle" onClick={toggle}
+      aria-label={label} title={label}>
+      {light ? <LuMoon aria-hidden="true" /> : <LuSun aria-hidden="true" />}
+    </button>
+  );
+}
 
 interface HeaderProps {
   resumeUrl?: string;
@@ -157,8 +170,9 @@ useEffect(() => {
           })}
         </nav>
 
-        <div className="header-actions">
+        <div className="header-actions" data-compact={active !== "home" && active !== "contact"}>
           <EmailDock />
+          <ThemeToggle />
 
           {resumeUrl && (
             <a

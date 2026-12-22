@@ -32,7 +32,7 @@ function InfinityRibbon() {
   strokeWidth="2.2"
   strokeLinecap="round"
   strokeDasharray="0.1 7.9"
-  style={{ filter: "drop-shadow(0 0 3px #58caff99)" }}
+  style={{ filter: "drop-shadow(0 0 3px var(--ribbon-glow, #58caff99))" }}
   initial={{ strokeDashoffset: 0, opacity: 1 }}
   whileInView={reduced ? undefined : {
     strokeDashoffset: [0, -240],
@@ -54,7 +54,7 @@ function InfinityRibbon() {
             <path
               key={i}
               pathLength={1440}
-              stroke={i > 0 ? "currentColor" : "white"}
+              stroke={i > 0 ? "currentColor" : "var(--color-text)"}
               opacity={0.9 - Math.abs(i) * 0.04}
               d={`M 300 ${100 + offset}
                   C 420 ${offset} ${right} ${-4 - 4 * i} ${right} ${90 - i}

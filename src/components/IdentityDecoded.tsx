@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "motion/react";
 import { getAsciiGrid } from "../lib/ascii";
+import { useTheme } from "../theme";
 import { motionSettings } from "../config/motion";
 import "../styles/home.css";
 
@@ -11,21 +12,17 @@ interface PortraitProps {
 }
 
 const { revealDuration, restoreDuration } = motionSettings.portrait;
-const portraitUrl = import.meta.env.BASE_URL + "images/portrait.webp";
-const portraitSrcSet = [400, 672, 880]
-  .map(width => `${import.meta.env.BASE_URL}images/portrait-${width}.webp ${width}w`)
-  .concat(`${portraitUrl} 1254w`)
-  .join(", ");
 
 function preparePortrait(
   photo: HTMLImageElement,
   canvas: HTMLCanvasElement,
+  light: boolean,
   fontSize?: number
 ) {
   const size = canvas.clientWidth;
   const font = fontSize ?? (size < 420 ? 4 : 6.5);
 
-  const cells = getAsciiGrid(photo, size, font);
+  const cells = getAsciiGrid(photo, size, font, light);
 
   const layer = document.createElement("canvas");
   const text = layer.getContext("2d");
@@ -41,14 +38,12 @@ function preparePortrait(
   layer.width = layer.height = pixels;
 
   for (const context of [text, ctx]) {
-  context.scale(pixels / size, pixels / size);
-
-  context.font = `600 ${font}px monospace`;
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-
-  context.fillStyle = "#FFFFFF";
-}
+    context.scale(pixels / size, pixels / size);
+    context.font = `600 ${font}px monospace`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = light ? "#361a06" : "#ffffff";
+  }
 
   for (const cell of cells) {
     text.globalAlpha = cell.opacity;
@@ -58,12 +53,25 @@ function preparePortrait(
   return { photo, ctx, layer, size, cells };
 }
 
-export default function IdentityDecoded({
-  src = portraitUrl,
+export default function IdentityDecoded(props: PortraitProps) {
+  const { light } = useTheme();
+  // A fresh canvas prevents a partially decoded portrait carrying over on theme changes.
+  return <Portrait key={light ? "light" : "dark"} light={light} {...props} />;
+}
+
+function Portrait({
+  src,
+  light,
   alt = "Nilesh Kumar",
   fontSize,
-}: PortraitProps) {
+}: PortraitProps & { light: boolean }) {
+  const base = import.meta.env.BASE_URL + (light ? "images/portrait-light" : "images/portrait");
+  const portraitSrcSet = [400, 672, 880]
+    .map(width => `${base}-${width}.webp ${width}w`)
+    .concat(`${base}.webp 1254w`)
+    .join(", ");
   const button = useRef<HTMLButtonElement>(null);
+  const backdrop = useRef<HTMLSpanElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -90,10 +98,11 @@ export default function IdentityDecoded({
     if (!photo || !surface) return;
 
     const prepare = () => {
-      const result = preparePortrait(photo, surface, fontSize);
+      const result = preparePortrait(photo, surface, light, fontSize);
 
       if (!result) {
         photo.style.visibility = "visible";
+        backdrop.current?.style.removeProperty("opacity");
       }
 
       setPortrait(result);
@@ -108,7 +117,7 @@ export default function IdentityDecoded({
       observer.disconnect();
       photo.removeEventListener("load", prepare);
     };
-  }, [src, fontSize, needsCanvas]);
+  }, [src, fontSize, needsCanvas, light]);
 
 const pattern = useRef<number[]>([]);
 
@@ -119,6 +128,9 @@ useEffect(() => {
   const { photo, ctx, layer, cells, size } = portrait;
 
   const target = Number(active);
+  // Reserve the start of the light animation for the solid backdrop. The
+  // cutout must be fully opaque whenever the gold ring is visible.
+  const backdropEnd = light ? 0.14 : 0;
   const speed = active
     ? 1 / revealDuration
     : -1 / restoreDuration;
@@ -199,16 +211,21 @@ useEffect(() => {
     const before = progress.current;
     const next = before + elapsed * speed;
 
-    const value = reduced
+    const position = reduced
       ? target
       : Math.max(0, Math.min(1, next));
 
-    progress.current = value;
+    progress.current = position;
+    const value = Math.max(0, (position - backdropEnd) / (1 - backdropEnd));
 
     ctx.clearRect(0, 0, size, size);
 
     photo.style.visibility =
       value === 0 ? "visible" : "hidden";
+
+    if (backdropEnd && backdrop.current) {
+      backdrop.current.style.opacity = String(Math.max(0, 1 - position / backdropEnd));
+    }
 
     // Reveal scattered fragments of the portrait.
 
@@ -279,7 +296,8 @@ useEffect(() => {
     if (lights.size) {
       ctx.save();
 
-      ctx.shadowColor = "white";
+      ctx.shadowColor = light ? "#fbac13" : "white";
+      if (light) ctx.fillStyle = "#c46b00";
       ctx.shadowBlur = 4 * layer.width / size;
 
       ctx.font = `700 ${size < 420 ? 7 : 9}px monospace`;
@@ -317,7 +335,7 @@ useEffect(() => {
       ctx.restore();
     }
 
-    if (value !== target || lights.size) {
+    if (position !== target || lights.size) {
       frame = requestAnimationFrame(draw);
     }
   };
@@ -348,7 +366,7 @@ useEffect(() => {
 
     control.removeEventListener("pointermove", move);
   };
-}, [active, portrait, visible, reduced]);
+}, [active, portrait, visible, reduced, light]);
 
   function toggle(
     next: boolean,
@@ -400,11 +418,20 @@ useEffect(() => {
         }
       }}
     >
+      {light && (
+        <span ref={backdrop} className="portrait-backdrop" aria-hidden="true">
+          <svg className="portrait-trace" viewBox="0 0 84 115" fill="none">
+            <path d="M4 114L47 71H64L81 54" strokeWidth="1.6" />
+            <path d="M26 45L69 2" opacity=".55" />
+          </svg>
+        </span>
+      )}
+
       <img
         ref={image}
         fetchPriority="high"
-        src={src}
-        srcSet={src === portraitUrl ? portraitSrcSet : undefined}
+        src={src ?? `${base}.webp`}
+        srcSet={src ? undefined : portraitSrcSet}
         sizes="(max-width: 768px) min(100vw - 40px, 440px), min(46.8vw, 674px, max(400px, 100svh - 192px))"
         width={1254}
         height={1254}

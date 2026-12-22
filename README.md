@@ -23,11 +23,13 @@ Open the local URL printed by Vite.
 
 Run `npm run test:responsive` to build the site and test it locally with Playwright. On Windows the tests use Microsoft Edge. On other platforms install Chromium once with `npx playwright install chromium`.
 
-The tests check navigation, project details and horizontal overflow at 14 viewport sizes. A separate touch test covers rotation, the portrait, skills and paper plane. Failed tests save screenshots under `test-results/`.
+The tests check both themes at 14 viewport sizes, including navigation, project details and horizontal overflow. They also check touch interactions, the portrait, skills, paper plane, resume and theme persistence. Failed tests save screenshots under `test-results/`.
 
 ## Updating the portfolio
 
 Edit the content in `src/data/`. The portrait and logo live in `public/images/`. The WorkLens AI preview pairs its original wordmark with a risk chart in a 3:2 frame. The other previews are 16:9 SVG charts. The assets live in `public/images/projects/`, and image paths and alt text are in `src/data/projects.ts`.
+
+Dark mode uses `portrait.png`. The ivory theme uses `portrait-light.png` with a transparent background so the CSS halo stays visible behind the photograph and canvas. The image script builds responsive WebP variants for both. The header switch saves the selected theme in local storage.
 
 The previews use the [WorkLens risk distribution](https://github.com/Mr-NILESH-KUMAR/WorkLens-AI/blob/master/client/app/page.tsx), the [classifier notebook's test results](https://github.com/Mr-NILESH-KUMAR/fake-news-detector/blob/main/Fake_News_Detection.ipynb) and the [Spendly landing page's sample expenses](https://github.com/Mr-NILESH-KUMAR/Kharch/blob/main/expense-tracker/templates/landing.html).
 

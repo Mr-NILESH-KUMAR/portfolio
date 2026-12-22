@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "motion/react";
 import { motionSettings } from "../config/motion";
+import { useTheme } from "../theme";
 import "../styles/contact.css";
 
 const { flightDuration, returnDuration, trailDuration } = motionSettings.contact;
 const width = 720;
 const height = 600;
 
-function createPlane() {
+function createPlane(light: boolean) {
   const plane = document.createElement("canvas");
   plane.width = width * 2;
   plane.height = height * 2;
@@ -23,8 +24,7 @@ function createPlane() {
   function fold(
     path: string,
     axis: [number, number, number, number],
-    start: string,
-    end: string
+    [start, end]: [string, string]
   ) {
     const shade = ctx.createLinearGradient(...axis);
     shade.addColorStop(0, start);
@@ -36,10 +36,15 @@ function createPlane() {
     ctx.restore();
   }
 
-  fold("M126 517 L307 370 L382 412 Z", [126, 517, 382, 412], "#9da4ab", "#17191e");
-  fold("M126 517 L159 278 L704 46 Z", [136, 510, 316, 230], "#9ea4aa", "#252932");
-  fold("M6 207 L704 46 L159 278 Z", [140, 161, 177, 270], "#adb6bf", "#ffffff");
-  fold("M307 370 L704 46 L446 450 Z", [446, 450, 357, 311], "#ffffff", "#929ba8");
+  // Only the paper folds use the portfolio accent. The activity grid stays green.
+  fold("M126 517 L307 370 L382 412 Z", [126, 517, 382, 412],
+    light ? ["#b16005", "#f9b532"] : ["#9da4ab", "#17191e"]);
+  fold("M126 517 L159 278 L704 46 Z", [136, 510, 316, 230],
+    light ? ["#b96a08", "#eb9b0b"] : ["#9ea4aa", "#252932"]);
+  fold("M6 207 L704 46 L159 278 Z", [140, 161, 177, 270],
+    light ? ["#9a4e04", "#351a05"] : ["#adb6bf", "#ffffff"]);
+  fold("M307 370 L704 46 L446 450 Z", [446, 450, 357, 311],
+    light ? ["#351a05", "#bf7000"] : ["#ffffff", "#929ba8"]);
   return plane;
 }
 
@@ -53,7 +58,8 @@ function createTrail() {
   return Array.from({ length: count + 1 }, (_, i) => path.getPointAtLength(length * i / count));
 }
 
-const greens = ["#0e1d20", "#0b3226", "#0d4a31", "#126640", "#188853", "#37b76c"];
+const darkGreens = ["#0e1d20", "#0b3226", "#0d4a31", "#126640", "#188853", "#37b76c"];
+const lightGreens = ["#e6eee5", "#c6edbd", "#9be9a8", "#40c463", "#30a14e", "#216e39"];
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 function tile(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) {
@@ -63,7 +69,7 @@ function tile(ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
   ctx.fill();
 }
 
-function createGrid(canvas: HTMLCanvasElement, seeds: number[], trail: DOMPoint[]) {
+function createGrid(canvas: HTMLCanvasElement, seeds: number[], trail: DOMPoint[], greens: string[]) {
   const box = canvas.getBoundingClientRect();
   const parent = canvas.parentElement!;
   const button = parent.getBoundingClientRect();
@@ -121,11 +127,12 @@ function createGrid(canvas: HTMLCanvasElement, seeds: number[], trail: DOMPoint[
 }
 
 export default function PixelFlight() {
+  const { light } = useTheme();
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointer = useRef({ x: -100, y: -100 });
   const progress = useRef(0);
   const seeds = useRef<number[]>([]);
-  const planeCache = useRef<HTMLCanvasElement | null>(null);
+  const planeCache = useRef<{ light: boolean; image: HTMLCanvasElement } | null>(null);
   const trailCache = useRef<ReturnType<typeof createTrail> | null>(null);
   const [active, setActive] = useState(false);
   const visible = useInView(canvas, { margin: "200px 0px" });
@@ -136,7 +143,10 @@ export default function PixelFlight() {
     if (!visible || !surface) return;
 
     // Rasterize the plane once, shortly before the contact section enters view.
-    const plane = planeCache.current ??= createPlane();
+    if (planeCache.current?.light !== light) {
+      planeCache.current = { light, image: createPlane(light) };
+    }
+    const plane = planeCache.current.image;
     const trail = trailCache.current ??= createTrail();
     const ctx = surface.getContext("2d")!;
     const dashedLine = new Path2D(
@@ -149,7 +159,7 @@ export default function PixelFlight() {
     function shine(time: number, dt: number, opacity: number) {
       const { step, size, cells } = grid;
       const mouse = pointer.current;
-      ctx.shadowColor = "#57ffaf";
+      ctx.shadowColor = light ? "#30a14e" : "#57ffaf";
 
       for (const cell of cells) {
         const dx = Math.abs(cell.x - mouse.x) / step;
@@ -159,13 +169,15 @@ export default function PixelFlight() {
 
         const core = Math.max(dx, dy) <= 0.5;
         const twinkle = 0.75 + 0.25 * Math.sin(time / 210 + cell.seed * 30);
-        const light = core ? 1 : clamp((1 - distance / 6) * (0.3 + cell.seed) * twinkle);
-        cell.heat = Math.max(light, cell.heat - dt * 1.55);
+        const heat = core ? 1 : clamp((1 - distance / 6) * (0.3 + cell.seed) * twinkle);
+        cell.heat = Math.max(heat, cell.heat - dt * 1.55);
         if (cell.heat < 0.04) continue;
 
         ctx.globalAlpha = opacity * cell.heat * cell.opacity;
         ctx.shadowBlur = cell.heat > 0.45 ? 18 * cell.heat : 0;
-        const color = cell.heat > 0.88 ? "#e2fff1" : "#72ffc0";
+        const color = light
+          ? (cell.heat > 0.88 ? "#064624" : "#13964e")
+          : (cell.heat > 0.88 ? "#e2fff1" : "#72ffc0");
         tile(ctx, cell.x, cell.y, size * (1 + cell.heat * 0.13), color);
       }
       ctx.shadowBlur = 0;
@@ -174,14 +186,17 @@ export default function PixelFlight() {
     function drawTrail(time: number, progress: number) {
       const wave = (time / (trailDuration * 1000)) % 1;
       const { cells, route, size } = grid;
-      ctx.shadowColor = "#24ff75";
+      ctx.shadowColor = light ? "#30a14e" : "#24ff75";
       for (const [index, { position, strength }] of route) {
         if (position > progress) continue;
         const { x, y } = cells[index];
         const pulse = reduced ? 0 : Math.max(0, 1 - Math.abs(position - wave) * 9) ** 2;
         ctx.globalAlpha = progress * strength;
         ctx.shadowBlur = size * (0.52 + 1.1 * pulse) * strength;
-        tile(ctx, x, y, size, `hsl(141 100% ${59 + 32 * pulse}%)`);
+        const color = light
+          ? `hsl(141 84% ${22 + 21 * pulse}%)`
+          : `hsl(141 100% ${59 + 32 * pulse}%)`;
+        tile(ctx, x, y, size, color);
       }
       ctx.shadowBlur = 0;
     }
@@ -211,7 +226,7 @@ export default function PixelFlight() {
       ctx.scale(scale, scale);
       if (p < 1) {
         ctx.globalAlpha = 1 - p;
-        ctx.strokeStyle = "#e1edf5";
+        ctx.strokeStyle = light ? "#914704" : "#e1edf5";
         ctx.lineWidth = 1.4;
         ctx.setLineDash([8, 7]);
         ctx.stroke(dashedLine);
@@ -228,7 +243,7 @@ export default function PixelFlight() {
 
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
-      grid = createGrid(surface, seeds.current, trail);
+      grid = createGrid(surface, seeds.current, trail, light ? lightGreens : darkGreens);
       draw(performance.now());
     });
 
@@ -238,7 +253,7 @@ export default function PixelFlight() {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [active, visible, reduced]);
+  }, [active, visible, reduced, light]);
 
   return (
     <button

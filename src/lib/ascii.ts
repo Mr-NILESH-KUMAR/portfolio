@@ -19,6 +19,25 @@ const levels = [
 
 const background = 11;
 
+// Sample the light theme's halo as a faint pattern behind the cutout.
+// Drawing the photo last keeps the circle out of the hair and shirt.
+function sampleHalo(context: CanvasRenderingContext2D, columns: number, rows: number) {
+  context.save();
+  context.scale(columns, rows);
+  const glow = context.createRadialGradient(0.5, 0.49, 0, 0.5, 0.49, 0.5);
+  glow.addColorStop(0, "#292929");
+  glow.addColorStop(0.76, "#202020");
+  glow.addColorStop(1, "#080808");
+  context.fillStyle = glow;
+  context.fillRect(0, 0, 1, 1);
+  context.strokeStyle = "#999";
+  context.lineWidth = 0.005;
+  context.beginPath();
+  context.arc(0.5, 0.49, 0.38, 0, Math.PI * 2);
+  context.stroke();
+  context.restore();
+}
+
 const cache = new WeakMap<
   HTMLImageElement,
   { key: string; cells: AsciiCell[] }
@@ -27,7 +46,8 @@ const cache = new WeakMap<
 export function getAsciiGrid(
   image: HTMLImageElement,
   width: number,
-  fontSize = 5
+  fontSize = 5,
+  light = false
 ): AsciiCell[] {
   if (
     !image.complete ||
@@ -38,7 +58,7 @@ export function getAsciiGrid(
     return [];
   }
 
-  const key = [image.currentSrc, width, fontSize].join("|");
+  const key = [image.currentSrc, width, fontSize, light].join("|");
   const saved = cache.get(image);
 
   if (saved?.key === key) {
@@ -71,6 +91,7 @@ export function getAsciiGrid(
   try {
     context.imageSmoothingQuality = "high";
 
+    if (light) sampleHalo(context, columns, rows);
     context.drawImage(image, 0, 0, columns, rows);
 
     pixels = context.getImageData(
