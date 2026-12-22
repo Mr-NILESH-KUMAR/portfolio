@@ -21,7 +21,9 @@ Open the local URL printed by Vite.
 
 ## Updating the portfolio
 
-Edit the content in `src/data/`. The portrait, logo and project screenshots live in `public/images/`. Project image names are defined in `src/data/projects.ts`.
+Edit the content in `src/data/`. The portrait and logo live in `public/images/`. The project previews in `public/images/projects/` are standalone SVG charts. To replace one with a screenshot, update the image path and alt text in `src/data/projects.ts`. Use a 3:2 image for WorkLens AI and 16:9 for the others.
+
+The previews use the [WorkLens risk distribution](https://github.com/Mr-NILESH-KUMAR/WorkLens-AI/blob/master/client/app/page.tsx), the [classifier notebook's test results](https://github.com/Mr-NILESH-KUMAR/fake-news-detector/blob/main/Fake_News_Detection.ipynb) and the [Spendly landing page's sample expenses](https://github.com/Mr-NILESH-KUMAR/Kharch/blob/main/expense-tracker/templates/landing.html).
 
 To enable the résumé links, add a public copy at `public/documents/Nilesh-Kumar-Resume.pdf` before building.
 

@@ -37,6 +37,10 @@
   background: var(--color-surface);
 }
 
+.project-row:first-child .project-visual {
+  aspect-ratio: 3 / 2;
+}
+
 .project-media,
 .project-media img {
   width: 100%;
@@ -173,10 +177,6 @@
 
   .project-row:first-child {
     grid-template-columns: 1fr 1.7fr;
-  }
-
-  .project-row:first-child .project-visual {
-    aspect-ratio: 3 / 2;
   }
 
   .project-row:first-child .project-title {

@@ -50,8 +50,8 @@ export const projects: Project[] = [
       "Tailwind CSS",
     ],
 
-    image: "images/projects/worklens.webp",
-    imageAlt: "WorkLens AI workforce analytics dashboard",
+    image: "images/projects/worklens.svg",
+    imageAlt: "Layoff risk among 20,000 profiles. High 6,797, medium 6,601, low 6,602.",
 
     github: "https://github.com/Mr-NILESH-KUMAR/WorkLens-AI",
     demo: "https://work-lens-ai.vercel.app/",
@@ -78,7 +78,7 @@ export const projects: Project[] = [
       "Text preprocessing",
       "TF-IDF feature extraction",
       "News headline classification",
-      "Over 90% test accuracy",
+      "87.16% accuracy on 4,640 test headlines",
     ],
 
     technologies: [
@@ -90,8 +90,8 @@ export const projects: Project[] = [
       "Jupyter Notebook",
     ],
 
-    image: "images/projects/fake-news.webp",
-    imageAlt: "Fake News Detector classification results",
+    image: "images/projects/fake-news.svg",
+    imageAlt: "The model correctly classified 729 fake and 3,315 real headlines out of 4,640 test cases.",
 
     github: "https://github.com/Mr-NILESH-KUMAR/fake-news-detector",
   },
@@ -130,8 +130,8 @@ export const projects: Project[] = [
       "Pytest",
     ],
 
-    image: "images/projects/spendly.webp",
-    imageAlt: "Spendly expense management dashboard",
+    image: "images/projects/spendly.svg",
+    imageAlt: "Spendly sample for March 2026. Bills lead the four categories shown at ₹4,500, followed by food at ₹3,200.",
 
     github: "https://github.com/Mr-NILESH-KUMAR/Kharch",
   },

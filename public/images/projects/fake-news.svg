@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" width="720" height="405" font-family="Arial, sans-serif" fill="#ecfbf7">
+  <title>Fake News Detector — Test accuracy and confusion matrix</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".7">
+      <stop stop-color="#173b3b"/>
+      <stop offset="1" stop-color="#0b2026"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="405" fill="url(#bg)"/>
+  <path d="M44 87H676" stroke="#426364"/>
+  <path d="M51 35L39 48 51 61M68 35L80 48 68 61M63 33L56 63" stroke="#80eed2" fill="none" stroke-linecap="round" stroke-width="4"/>
+  <text x="100" y="57" font-weight="bold" font-size="27">Fake News Detector</text>
+  <text x="41" y="168" font-size="26">Test accuracy</text>
+  <text x="36" y="249" font-size="72" font-weight="bold" fill="#8bf4d5" letter-spacing="-3">87.16%</text>
+  <text x="42" y="304" font-size="22" fill="#c4ddd9">4,044 correct out of</text>
+  <text x="42" y="335" font-size="22" fill="#c4ddd9">4,640 headlines</text>
+  <g text-anchor="middle" font-size="21">
+    <text x="556" y="131" fill="#a1c9c3">Predicted</text>
+    <text x="494" y="169">Fake</text>
+    <text x="618" y="169">Real</text>
+    <text transform="translate(338 273) rotate(-90)" fill="#a1c9c3">Actual</text>
+    <text x="390" y="232">Fake</text>
+    <text x="390" y="324">Real</text>
+    <rect x="436" y="183" width="116" height="84" rx="10" fill="#47baaa"/>
+    <rect x="560" y="183" width="116" height="84" rx="10" fill="#29565a"/>
+    <rect x="436" y="275" width="116" height="84" rx="10" fill="#21464c"/>
+    <rect x="560" y="275" width="116" height="84" rx="10" fill="#96f5d8"/>
+    <g font-weight="bold" font-size="30">
+      <text x="494" y="235" fill="#092b2a">729</text>
+      <text x="618" y="235">422</text>
+      <text x="494" y="327">174</text>
+      <text x="618" y="327" fill="#092b2a">3,315</text>
+    </g>
+  </g>
+</svg>
